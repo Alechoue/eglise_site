@@ -6,10 +6,10 @@
         </div>
 
         <div class="flex flex-col gap-1 md:items-end">
-            <a class="w-fit rounded-sm hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="mailto:{{ config('church.email') }}">
+            <a class="w-fit rounded-sm hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700" href="mailto:{{ config('church.email') }}">
                 {{ config('church.email') }}
             </a>
-            <a class="w-fit rounded-sm hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" href="tel:{{ preg_replace('/[^0-9+]/', '', config('church.phone')) }}">
+            <a class="w-fit rounded-sm hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700" href="tel:{{ preg_replace('/[^0-9+]/', '', config('church.phone')) }}">
                 {{ config('church.phone') }}
             </a>
             <p class="mt-2">© {{ now()->year }} {{ config('church.short_name') }}</p>

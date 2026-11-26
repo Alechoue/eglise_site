@@ -13,7 +13,7 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
         <a
             href="{{ route('home') }}"
-            class="rounded-sm text-lg font-semibold tracking-tight text-indigo-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700"
+            class="rounded-sm text-lg font-semibold tracking-tight text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
             aria-label="{{ config('church.name') }} - Accueil"
         >
             {{ config('church.short_name') }}
@@ -24,7 +24,7 @@
                 <a
                     href="{{ $item['href'] }}"
                     @if (request()->fullUrlIs($item['href'])) aria-current="page" @endif
-                    class="rounded-sm text-sm font-medium text-slate-700 transition hover:text-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700"
+                    class="rounded-sm text-sm font-medium text-slate-700 transition hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
                 >
                     {{ $item['label'] }}
                 </a>
@@ -33,7 +33,7 @@
 
         <button
             type="button"
-            class="inline-flex size-11 items-center justify-center rounded-md border border-slate-300 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 md:hidden"
+            class="inline-flex size-11 items-center justify-center rounded-md border border-slate-300 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 md:hidden"
             aria-label="Ouvrir le menu"
             aria-expanded="false"
             aria-controls="mobile-navigation"
@@ -57,7 +57,7 @@
                 <li>
                     <a
                         href="{{ $item['href'] }}"
-                        class="block rounded-md px-3 py-3 text-sm font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-900 focus-visible:outline-2 focus-visible:outline-indigo-700"
+                        class="block rounded-md px-3 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-brand-700"
                     >
                         {{ $item['label'] }}
                     </a>
