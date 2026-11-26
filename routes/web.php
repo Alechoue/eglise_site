@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\PageController;
@@ -13,3 +14,5 @@ Route::view('/don', 'pages.donate')->name('donate');
 Route::get('/evenements', [EventController::class, 'index'])->name('events.index');
 Route::get('/evenements/{event}', [EventController::class, 'show'])->name('events.show');
 Route::get('/annonces', [AnnouncementController::class, 'index'])->name('announcements.index');
+Route::get('/galerie', [AlbumController::class, 'index'])->name('gallery.index');
+Route::get('/galerie/{album:slug}', [AlbumController::class, 'show'])->name('gallery.show');

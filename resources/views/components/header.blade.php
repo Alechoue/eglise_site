@@ -5,6 +5,7 @@
         ['label' => 'Horaires et lieu', 'route' => 'visit'],
         ['label' => 'Événements', 'route' => 'events.index'],
         ['label' => 'Annonces', 'route' => 'announcements.index'],
+        ['label' => 'Galerie', 'route' => 'gallery.index'],
         ['label' => 'Prédications', 'route' => 'sermons'],
         ['label' => 'Faire un don', 'route' => 'donate'],
     ];
