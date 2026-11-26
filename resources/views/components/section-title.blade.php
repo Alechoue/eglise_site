@@ -3,6 +3,7 @@
     'eyebrow' => null,
     'description' => null,
     'centered' => false,
+    'headingLevel' => 2,
 ])
 
 <div {{ $attributes->class([
@@ -16,9 +17,15 @@
         </p>
     @endif
 
-    <h2 class="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl">
-        {{ $title }}
-    </h2>
+    @if ((int) $headingLevel === 1)
+        <h1 class="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl">
+            {{ $title }}
+        </h1>
+    @else
+        <h2 class="text-3xl font-semibold tracking-tight text-brand-900 sm:text-4xl">
+            {{ $title }}
+        </h2>
+    @endif
 
     @if ($description)
         <p class="text-base leading-relaxed text-slate-600 sm:text-lg">

@@ -19,3 +19,29 @@ test('the homepage renders the configured church identity', function () {
         ->assertSee('Église de test')
         ->assertSee('Une communauté de test.');
 });
+
+test('the static pages are available and linked from the main navigation', function () {
+    foreach (['home', 'about', 'visit', 'sermons', 'donate'] as $routeName) {
+        $this->get(route($routeName))
+            ->assertOk()
+            ->assertSee('<h1', false)
+            ->assertSee(route($routeName));
+    }
+
+    $this->get(route('home'))
+        ->assertSee('Bienvenue chez nous')
+        ->assertSee('Nos rendez-vous réguliers')
+        ->assertSee(config('church.schedules.0.label'));
+
+    $this->get(route('about'))
+        ->assertSee('fondée il y a vingt ans')
+        ->assertSee('Notre vision');
+
+    $this->get(route('sermons'))
+        ->assertSee('Vidéo à venir')
+        ->assertDontSee('<iframe', false);
+
+    $this->get(route('donate'))
+        ->assertSee(config('church.donation_url'))
+        ->assertSee('rel="noopener noreferrer"', false);
+});

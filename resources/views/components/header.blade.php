@@ -1,11 +1,10 @@
 @php
     $navigation = [
-        ['label' => 'Accueil', 'href' => route('home')],
-        ['label' => 'À propos', 'href' => url('/a-propos')],
-        ['label' => 'Horaires et lieu', 'href' => url('/horaires-et-lieu')],
-        ['label' => 'Événements', 'href' => url('/evenements')],
-        ['label' => 'Prédications', 'href' => url('/predications')],
-        ['label' => 'Contact', 'href' => url('/contact')],
+        ['label' => 'Accueil', 'route' => 'home'],
+        ['label' => 'À propos', 'route' => 'about'],
+        ['label' => 'Horaires et lieu', 'route' => 'visit'],
+        ['label' => 'Prédications', 'route' => 'sermons'],
+        ['label' => 'Faire un don', 'route' => 'donate'],
     ];
 @endphp
 
@@ -22,8 +21,8 @@
         <nav class="hidden items-center gap-6 md:flex" aria-label="Navigation principale">
             @foreach ($navigation as $item)
                 <a
-                    href="{{ $item['href'] }}"
-                    @if (request()->fullUrlIs($item['href'])) aria-current="page" @endif
+                    href="{{ route($item['route']) }}"
+                    @if (request()->routeIs($item['route'])) aria-current="page" @endif
                     class="rounded-sm text-sm font-medium text-slate-700 transition hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
                 >
                     {{ $item['label'] }}
@@ -56,7 +55,8 @@
             @foreach ($navigation as $item)
                 <li>
                     <a
-                        href="{{ $item['href'] }}"
+                        href="{{ route($item['route']) }}"
+                        @if (request()->routeIs($item['route'])) aria-current="page" @endif
                         class="block rounded-md px-3 py-3 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-brand-700"
                     >
                         {{ $item['label'] }}
