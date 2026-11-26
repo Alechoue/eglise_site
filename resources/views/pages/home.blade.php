@@ -80,4 +80,42 @@
             </div>
         </div>
     </section>
+
+    <section class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <x-section-title
+                title="Événements à venir"
+                description="Retrouvez-nous lors de nos prochains rendez-vous."
+            />
+            <x-button href="{{ route('events.index') }}" variant="secondary">Tous les événements</x-button>
+        </div>
+
+        @forelse ($events as $event)
+            <x-event-card :event="$event" />
+        @empty
+            <x-card>
+                <p class="text-slate-700">Aucun événement à venir pour le moment.</p>
+            </x-card>
+        @endforelse
+    </section>
+
+    <section class="bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <x-section-title
+                    title="Dernières annonces"
+                    description="Les nouvelles de notre communauté."
+                />
+                <x-button href="{{ route('announcements.index') }}" variant="secondary">Toutes les annonces</x-button>
+            </div>
+
+            @forelse ($announcements as $announcement)
+                <x-announcement-card :announcement="$announcement" />
+            @empty
+                <x-card>
+                    <p class="text-slate-700">Aucune annonce pour le moment.</p>
+                </x-card>
+            @endforelse
+        </div>
+    </section>
 </x-layouts.app>

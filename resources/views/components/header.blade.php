@@ -3,6 +3,8 @@
         ['label' => 'Accueil', 'route' => 'home'],
         ['label' => 'À propos', 'route' => 'about'],
         ['label' => 'Horaires et lieu', 'route' => 'visit'],
+        ['label' => 'Événements', 'route' => 'events.index'],
+        ['label' => 'Annonces', 'route' => 'announcements.index'],
         ['label' => 'Prédications', 'route' => 'sermons'],
         ['label' => 'Faire un don', 'route' => 'donate'],
     ];
@@ -18,7 +20,7 @@
             {{ config('church.short_name') }}
         </a>
 
-        <nav class="hidden items-center gap-6 md:flex" aria-label="Navigation principale">
+        <nav class="hidden items-center gap-5 lg:flex" aria-label="Navigation principale">
             @foreach ($navigation as $item)
                 <a
                     href="{{ route($item['route']) }}"
@@ -32,7 +34,7 @@
 
         <button
             type="button"
-            class="inline-flex size-11 items-center justify-center rounded-md border border-slate-300 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 md:hidden"
+            class="inline-flex size-11 items-center justify-center rounded-md border border-slate-300 text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 lg:hidden"
             aria-label="Ouvrir le menu"
             aria-expanded="false"
             aria-controls="mobile-navigation"
@@ -46,7 +48,7 @@
 
     <nav
         id="mobile-navigation"
-        class="border-t border-slate-200 bg-white px-4 py-3 sm:px-6 md:hidden"
+        class="border-t border-slate-200 bg-white px-4 py-3 sm:px-6 lg:hidden"
         aria-label="Navigation mobile"
         data-mobile-menu
         hidden

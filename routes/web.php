@@ -1,9 +1,15 @@
 <?php
 
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'pages.home')->name('home');
+Route::get('/', [PageController::class, 'home'])->name('home');
 Route::view('/a-propos', 'pages.about')->name('about');
 Route::view('/horaires-et-lieu', 'pages.visit')->name('visit');
 Route::view('/predications', 'pages.sermons')->name('sermons');
 Route::view('/don', 'pages.donate')->name('donate');
+Route::get('/evenements', [EventController::class, 'index'])->name('events.index');
+Route::get('/evenements/{event}', [EventController::class, 'show'])->name('events.show');
+Route::get('/annonces', [AnnouncementController::class, 'index'])->name('announcements.index');
