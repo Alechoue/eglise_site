@@ -5,6 +5,8 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\PageController;
+use App\Models\Album;
+use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -21,3 +23,41 @@ Route::get('/contact', [ContactController::class, 'show'])->name('contact.show')
 Route::post('/contact', [ContactController::class, 'send'])
     ->middleware('throttle:5,1')
     ->name('contact.send');
+
+Route::get('/sitemap.xml', function () {
+    $urls = collect([
+        ['loc' => url('/')],
+        ['loc' => route('about')],
+        ['loc' => route('visit')],
+        ['loc' => route('sermons')],
+        ['loc' => route('donate')],
+        ['loc' => route('events.index')],
+        ['loc' => route('announcements.index')],
+        ['loc' => route('gallery.index')],
+        ['loc' => route('contact.show')],
+    ]);
+
+    $events = Event::published()
+        ->upcoming()
+        ->get(['id', 'title', 'updated_at'])
+        ->map(fn (Event $event) => [
+            'loc' => route('events.show', $event),
+            'lastmod' => $event->updated_at?->toAtomString(),
+        ]);
+
+    $albums = Album::query()
+        ->get(['slug', 'updated_at'])
+        ->map(fn (Album $album) => [
+            'loc' => route('gallery.show', $album),
+            'lastmod' => $album->updated_at?->toAtomString(),
+        ]);
+
+    $urls = $urls
+        ->concat($events)
+        ->concat($albums)
+        ->values();
+
+    return response()
+        ->view('sitemap', compact('urls'))
+        ->header('Content-Type', 'application/xml; charset=UTF-8');
+})->name('sitemap');

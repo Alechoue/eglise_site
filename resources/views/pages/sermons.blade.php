@@ -1,4 +1,7 @@
-<x-layouts.app title="Prédications">
+<x-layouts.app
+    title="Prédications"
+    description="Découvrez les vidéos de prédications et les ressources proposées par la communauté."
+>
     @php
         // Remplacer par l'identifiant YouTube de la vidéo.
         $videoId = 'VIDEO_ID';

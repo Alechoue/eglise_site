@@ -1,4 +1,7 @@
-<x-layouts.app title="Nous contacter">
+<x-layouts.app
+    title="Nous contacter"
+    description="Contactez l’équipe de l’église par téléphone, e-mail ou via le formulaire."
+>
     <section class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <x-section-title
             title="Nous contacter"

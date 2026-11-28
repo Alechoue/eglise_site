@@ -1,4 +1,7 @@
-<x-layouts.app title="Faire un don">
+<x-layouts.app
+    title="Faire un don"
+    description="Découvrez comment soutenir les activités et les projets de la communauté."
+>
     <section class="mx-auto flex max-w-3xl flex-col items-start gap-6 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <x-section-title
             title="Soutenir notre communauté"

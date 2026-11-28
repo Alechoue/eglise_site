@@ -1,4 +1,7 @@
-<x-layouts.app :title="$event->title">
+<x-layouts.app
+    :title="$event->title"
+    :description="Illuminate\Support\Str::limit($event->description ?: 'Informations pratiques sur cet événement de la communauté.', 160)"
+>
     <article class="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <a
             href="{{ route('events.index') }}"

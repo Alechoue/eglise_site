@@ -1,4 +1,7 @@
-<x-layouts.app title="Horaires et lieu">
+<x-layouts.app
+    title="Horaires et lieu"
+    :description="'Nos horaires de culte et d’activités, ainsi que l’adresse de l’église à '.config('church.city').'.'"
+>
     <section class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <x-section-title
             title="Horaires et lieu"

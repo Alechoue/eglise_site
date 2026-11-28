@@ -1,4 +1,7 @@
-<x-layouts.app :title="$album->title">
+<x-layouts.app
+    :title="$album->title"
+    :description="$album->description ?: 'Découvrez les photos de cet album de la communauté.'"
+>
     <section class="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <a
             href="{{ route('gallery.index') }}"

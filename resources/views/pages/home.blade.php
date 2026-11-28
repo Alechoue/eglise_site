@@ -1,4 +1,7 @@
-<x-layouts.app title="Accueil">
+<x-layouts.app
+    title="Accueil"
+    :description="config('church.tagline')"
+>
     @php
         $highlights = [
             [
