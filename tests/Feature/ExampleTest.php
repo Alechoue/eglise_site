@@ -49,3 +49,22 @@ test('the static pages are available and linked from the main navigation', funct
         ->assertSee(config('church.donation_url'))
         ->assertSee('rel="noopener noreferrer"', false);
 });
+
+test('every remaining public route is available and unknown urls return 404', function () {
+    foreach ([
+        'events.index',
+        'announcements.index',
+        'gallery.index',
+        'contact.show',
+    ] as $routeName) {
+        $this->get(route($routeName))->assertOk();
+    }
+
+    $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
+
+    $this->get('/une-page-inconnue')
+        ->assertNotFound()
+        ->assertSee('Page introuvable');
+});
