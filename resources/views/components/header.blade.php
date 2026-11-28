@@ -8,6 +8,7 @@
         ['label' => 'Galerie', 'route' => 'gallery.index'],
         ['label' => 'Prédications', 'route' => 'sermons'],
         ['label' => 'Faire un don', 'route' => 'donate'],
+        ['label' => 'Nous contacter', 'route' => 'contact.show'],
     ];
 @endphp
 

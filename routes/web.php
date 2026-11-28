@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -16,3 +17,7 @@ Route::get('/evenements/{event}', [EventController::class, 'show'])->name('event
 Route::get('/annonces', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/galerie', [AlbumController::class, 'index'])->name('gallery.index');
 Route::get('/galerie/{album:slug}', [AlbumController::class, 'show'])->name('gallery.show');
+Route::get('/contact', [ContactController::class, 'show'])->name('contact.show');
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1')
+    ->name('contact.send');
