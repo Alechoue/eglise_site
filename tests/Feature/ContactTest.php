@@ -46,7 +46,7 @@ test('the contact form accepts valid input and sends the message', function () {
     });
 });
 
-test('the honeypot rejects a filled hidden field', function () {
+test('rejects a contact message when the honeypot is filled', function () {
     Mail::fake();
 
     $this->from(route('contact.show'))

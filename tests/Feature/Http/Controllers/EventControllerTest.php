@@ -6,7 +6,7 @@ use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
-test('lists published upcoming events in chronological order', function () {
+test('lists published future events in order and excludes unpublished or past events', function () {
     $this->travelTo(Carbon::parse('2026-11-26 12:00:00'));
 
     Event::factory()->create([

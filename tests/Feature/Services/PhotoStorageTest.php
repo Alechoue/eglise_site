@@ -4,7 +4,7 @@ use App\Services\PhotoStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-test('converts a five-megabyte source to resized WebP images', function () {
+test('stores a WebP image no wider than 1600 pixels and creates a WebP thumbnail', function () {
     Storage::fake('uploads');
     $generatedImage = UploadedFile::fake()->image('source.jpg', 2400, 1600);
     $sourceContents = file_get_contents($generatedImage->getRealPath());
