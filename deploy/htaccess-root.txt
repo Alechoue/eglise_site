@@ -1,0 +1,26 @@
+# Règles pour un hébergement dont toute l'application est placée à la racine web.
+# Renommez ce fichier en .htaccess à la racine du compte hébergé.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Ces chemins sont servis uniquement depuis public/ et restent inaccessibles à la racine.
+    RewriteRule ^(?:\.env(?:\..*)?|vendor(?:/|$)|storage(?:/|$)|app(?:/|$)|config(?:/|$)|bootstrap(?:/|$)|database(?:/|$)|resources(?:/|$)|routes(?:/|$)|tests(?:/|$)|composer\.json$|artisan$|\.git(?:/|$)|\.gitignore$|\.env\.example$|\.env\.production\.example$) - [F,L,NC]
+
+    # Toute ressource cachée ou fichier de configuration Laravel est refusé.
+    RewriteRule ^(?:[^/]+/)*\.[^/]+ - [F,L,NC]
+
+    # Redirige toutes les autres requêtes vers le front controller de public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Si mod_rewrite n'est pas disponible, n'utilisez pas ce fichier seul :
+# configurez la racine web vers public/ ou demandez au fournisseur une redirection équivalente.
+
+# Tests manuels après téléversement :
+# - Doivent être refusés : /.env, /vendor/autoload.php, /composer.json,
+#   /storage/logs/laravel.log, /artisan, /app/Http/Kernel.php.
+# - Doivent fonctionner : /, /galerie, /build/... (un chemin d'asset réel),
+#   /admin (connexion), /a-propos, /contact.
+# Note : ces règles n'ont pas pu être testées sur le véritable serveur.
