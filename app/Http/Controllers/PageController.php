@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\Event;
+use App\Models\Sermon;
 use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
@@ -23,5 +24,15 @@ class PageController extends Controller
             ->get();
 
         return view('pages.home', compact('events', 'announcements'));
+    }
+
+    public function sermons(): View
+    {
+        $sermons = Sermon::published()
+            ->orderByDesc('preached_at')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('pages.sermons', compact('sermons'));
     }
 }

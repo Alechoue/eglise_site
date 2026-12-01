@@ -1,6 +1,6 @@
 <x-layouts.app
     title="Horaires et lieu"
-    :description="'Nos horaires de culte et d’activités, ainsi que l’adresse de l’église à '.config('church.city').'.'"
+    :description="'Nos horaires de culte et d’activités, ainsi que l’adresse de l’église à '.$siteSettings['city'].'.'"
 >
     <section class="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <x-section-title
@@ -13,7 +13,7 @@
             <div class="flex flex-col gap-5">
                 <h2 class="text-2xl font-semibold tracking-tight text-brand-900">Nos horaires</h2>
                 <div class="grid gap-4">
-                    @foreach (config('church.schedules') as $schedule)
+                    @foreach ($siteSettings['schedules'] as $schedule)
                         <x-card class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <h3 class="font-semibold text-slate-900">{{ $schedule['label'] }}</h3>
                             <p class="text-slate-600">{{ $schedule['day'] }} · {{ $schedule['time'] }}</p>
@@ -25,12 +25,12 @@
             <x-card class="flex flex-col items-start gap-5">
                 <h2 class="text-2xl font-semibold tracking-tight text-brand-900">Nous trouver</h2>
                 <address class="not-italic leading-relaxed text-slate-700">
-                    {{ config('church.address') }}<br>
-                    {{ config('church.city') }}
+                    {{ $siteSettings['address'] }}<br>
+                    {{ $siteSettings['city'] }}
                 </address>
-                @if (config('church.map_url'))
+                @if ($siteSettings['map_url'])
                     <x-button
-                        href="{{ config('church.map_url') }}"
+                        href="{{ $siteSettings['map_url'] }}"
                         variant="secondary"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -40,15 +40,15 @@
                 @endif
                 <a
                     class="rounded-sm text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
-                    href="mailto:{{ config('church.email') }}"
+                    href="mailto:{{ $siteSettings['email'] }}"
                 >
-                    {{ config('church.email') }}
+                    {{ $siteSettings['email'] }}
                 </a>
                 <a
                     class="rounded-sm text-brand-800 underline decoration-brand-300 underline-offset-4 hover:text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
-                    href="tel:{{ preg_replace('/[^0-9+]/', '', config('church.phone')) }}"
+                    href="tel:{{ preg_replace('/[^0-9+]/', '', $siteSettings['phone']) }}"
                 >
-                    {{ config('church.phone') }}
+                    {{ $siteSettings['phone'] }}
                 </a>
             </x-card>
         </div>

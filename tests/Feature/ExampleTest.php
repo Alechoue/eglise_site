@@ -42,7 +42,7 @@ test('the static pages are available and linked from the main navigation', funct
         ->assertSee('Notre vision');
 
     $this->get(route('sermons'))
-        ->assertSee('Vidéo à venir')
+        ->assertSee('Aucune prédication publiée pour le moment.')
         ->assertDontSee('<iframe', false);
 
     $this->get(route('donate'))

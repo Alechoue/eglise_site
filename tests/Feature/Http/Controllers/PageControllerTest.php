@@ -2,6 +2,7 @@
 
 use App\Models\Announcement;
 use App\Models\Event;
+use App\Models\Sermon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
@@ -33,4 +34,41 @@ test('shows the three nearest events and latest announcements on the home page',
         ])
         ->assertDontSee('Accueil événement 04')
         ->assertDontSee('Accueil annonce 04');
+});
+
+test('lists published sermons in date order and does not display drafts', function () {
+    $this->travelTo(Carbon::parse('2026-11-26 12:00:00'));
+
+    Sermon::factory()->create([
+        'title' => 'Prédication récente',
+        'preached_at' => '2026-11-25',
+        'video_id' => 'AbCdEfGh123',
+    ]);
+    Sermon::factory()->create([
+        'title' => 'Prédication précédente',
+        'preached_at' => '2026-11-20',
+        'video_id' => 'AbCdEfGh124',
+    ]);
+    Sermon::factory()->unpublished()->create([
+        'title' => 'Prédication brouillon',
+        'preached_at' => '2026-11-26',
+    ]);
+
+    $this->get(route('sermons'))
+        ->assertOk()
+        ->assertSeeTextInOrder(['Prédication récente', '25 novembre 2026', 'Prédication précédente'])
+        ->assertDontSee('Prédication brouillon')
+        ->assertSee('https://www.youtube.com/embed/AbCdEfGh123');
+});
+
+test('shows a placeholder instead of embedding an unavailable sermon video', function () {
+    Sermon::factory()->create([
+        'title' => 'Prédication sans vidéo',
+        'video_id' => Sermon::PLACEHOLDER_VIDEO_ID,
+    ]);
+
+    $this->get(route('sermons'))
+        ->assertOk()
+        ->assertSee('Vidéo à venir')
+        ->assertDontSee('<iframe', false);
 });

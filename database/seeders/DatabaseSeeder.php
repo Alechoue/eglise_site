@@ -24,6 +24,8 @@ class DatabaseSeeder extends Seeder
 
         if (app()->environment('local', 'testing')) {
             $this->call([
+                SettingSeeder::class,
+                SermonSeeder::class,
                 EventSeeder::class,
                 AnnouncementSeeder::class,
                 AlbumSeeder::class,

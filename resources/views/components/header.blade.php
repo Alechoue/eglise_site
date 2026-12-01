@@ -17,9 +17,12 @@
         <a
             href="{{ route('home') }}"
             class="rounded-sm text-lg font-semibold tracking-tight text-brand-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"
-            aria-label="{{ config('church.name') }} - Accueil"
+            aria-label="{{ $siteSettings['name'] }} - Accueil"
         >
-            {{ config('church.short_name') }}
+            @if ($siteSettings['logo_path'])
+                <img src="{{ asset($siteSettings['logo_path']) }}" alt="" class="mr-2 inline-block h-9 w-auto">
+            @endif
+            {{ $siteSettings['short_name'] }}
         </a>
 
         <nav class="hidden items-center gap-5 lg:flex" aria-label="Navigation principale">

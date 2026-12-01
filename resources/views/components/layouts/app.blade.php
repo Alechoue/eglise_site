@@ -4,9 +4,10 @@
 ])
 
 @php
-    $pageTitle = $title ? $title.' | '.config('church.short_name') : config('church.short_name');
-    $pageDescription = $description ?: config('church.tagline');
+    $pageTitle = $title ? $title.' | '.$siteSettings['short_name'] : $siteSettings['short_name'];
+    $pageDescription = $description ?: $siteSettings['tagline'];
     $pageUrl = url()->current();
+    $faviconPath = $siteSettings['favicon_path'] ?: 'favicon.ico';
 @endphp
 
 <!DOCTYPE html>
@@ -17,11 +18,11 @@
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $pageDescription }}">
         <link rel="canonical" href="{{ $pageUrl }}">
-        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+        <link rel="icon" href="{{ asset($faviconPath) }}" sizes="any">
 
         <meta property="og:type" content="website">
         <meta property="og:locale" content="fr_FR">
-        <meta property="og:site_name" content="{{ config('church.short_name') }}">
+        <meta property="og:site_name" content="{{ $siteSettings['short_name'] }}">
         <meta property="og:title" content="{{ $pageTitle }}">
         <meta property="og:description" content="{{ $pageDescription }}">
         <meta property="og:url" content="{{ $pageUrl }}">

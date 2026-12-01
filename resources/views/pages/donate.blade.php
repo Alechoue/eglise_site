@@ -14,7 +14,7 @@
         </p>
 
         <x-button
-            href="{{ config('church.donation_url') }}"
+            href="{{ $siteSettings['donation_url'] }}"
             variant="accent"
             target="_blank"
             rel="noopener noreferrer"

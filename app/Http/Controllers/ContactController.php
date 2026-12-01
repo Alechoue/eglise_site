@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
 use App\Mail\ContactMessage;
+use App\Services\SiteSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
@@ -15,11 +16,11 @@ class ContactController extends Controller
         return view('contact.show');
     }
 
-    public function send(ContactRequest $request): RedirectResponse
+    public function send(ContactRequest $request, SiteSettings $siteSettings): RedirectResponse
     {
         $contact = $request->safe()->only(['name', 'email', 'message']);
 
-        Mail::to(config('church.email'))
+        Mail::to($siteSettings->get('email'))
             ->send(
                 (new ContactMessage(
                     name: $contact['name'],

@@ -1,7 +1,10 @@
 <?php
 
 use App\Mail\ContactMessage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+
+uses(RefreshDatabase::class);
 
 test('the contact page is accessible', function () {
     $this->get(route('contact.show'))

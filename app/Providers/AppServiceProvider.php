@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\SiteSettings;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\View;
+use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,8 +20,15 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot(SiteSettings $siteSettings): void
     {
-        //
+        View::composer([
+            'components.footer',
+            'components.header',
+            'components.layouts.app',
+            'pages.*',
+        ], function (ViewInstance $view) use ($siteSettings): void {
+            $view->with('siteSettings', $siteSettings->all());
+        });
     }
 }
