@@ -14,7 +14,7 @@ class UserPolicy
     public function view(User $user, User $model): bool
     {
         if ($model->is_dev) {
-            return $user->is_dev;
+            return (bool) $user->is_dev;
         }
 
         return $user->can('users.view');
@@ -28,7 +28,7 @@ class UserPolicy
     public function update(User $user, User $model): bool
     {
         if ($model->is_dev) {
-            return $user->is_dev;
+            return (bool) $user->is_dev;
         }
 
         return $user->can('users.update');

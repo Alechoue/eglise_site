@@ -24,3 +24,23 @@ test('the content management routes are registered', function () {
         $this->get($url)->assertRedirect('/admin/login');
     }
 });
+
+test('guests are redirected to login for every admin page', function () {
+    foreach ([
+        '/admin',
+        '/admin/profile',
+        '/admin/events',
+        '/admin/events/create',
+        '/admin/announcements',
+        '/admin/announcements/create',
+        '/admin/sermons',
+        '/admin/sermons/create',
+        '/admin/albums',
+        '/admin/albums/create',
+        '/admin/manage-settings',
+        '/admin/users',
+        '/admin/users/create',
+    ] as $url) {
+        $this->get($url)->assertRedirect('/admin/login');
+    }
+});
