@@ -6,6 +6,7 @@ use App\Filament\Pages\EditProfile;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Services\SiteSettings;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -35,6 +36,14 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile(EditProfile::class)
+            ->multiFactorAuthentication(
+                [
+                    AppAuthentication::make()
+                        ->recoverable()
+                        ->brandName((string) app(SiteSettings::class)->get('name', config('church.name'))),
+                ],
+                isRequired: fn (): bool => auth()->check() && auth()->user()?->is_dev === true,
+            )
             ->brandName(fn (): string => (string) app(SiteSettings::class)->get('name', config('church.name')))
             ->colors([
                 'primary' => Color::Amber,

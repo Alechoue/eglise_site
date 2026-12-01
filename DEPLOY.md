@@ -1,5 +1,35 @@
 # Déployer le site sur un hébergement mutualisé sans SSH
 
+## Base de production, rôles et compte Dev
+
+Préparez une base locale vide dédiée à l’export de production. N’utilisez ni la base de développement ni une base contenant les données fictives.
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=Database\\Seeders\\ProductionSeeder
+php artisan church:create-dev
+```
+
+La commande `church:create-dev` demande au clavier l’adresse e-mail et masque la saisie du mot de passe. Utilisez au moins 12 caractères. Le mot de passe n’est ni affiché, ni écrit dans un fichier, ni inclus dans le dépôt.
+
+Le `ProductionSeeder` crée uniquement les rôles, les droits et les réglages neutres. Il ne crée ni événement, ni annonce, ni prédication, ni album. Lancez toujours `DatabaseSeeder` seul dans les environnements locaux ou de test ; il reste limité aux données fictives.
+
+Exportez ensuite la base complète avec phpMyAdmin ou `mysqldump`, puis importez ce fichier SQL dans la base de production. Ne lancez pas les migrations ou seeders sur l’hébergeur sans l’autorisation du référent technique.
+
+### Récupération du compte Dev
+
+Si le mot de passe du compte Dev est perdu, cette opération sensible doit être réservée au référent technique :
+
+1. Dans une copie locale à jour, lancez `php artisan tinker`.
+2. Générez un nouveau hachage avec `bcrypt('un-mot-de-passe-long-et-secret')`.
+3. Copiez uniquement le hachage généré.
+4. Dans phpMyAdmin, ouvrez la ligne du compte `Dev` dans `users` et remplacez la colonne `password` par ce hachage.
+5. Déconnectez toutes les sessions concernées et vérifiez immédiatement une nouvelle connexion.
+
+Ne collez jamais le mot de passe en clair dans phpMyAdmin. Ne modifiez pas `is_dev`.
+
+Filament 5 propose une authentification à deux facteurs par application. Elle doit être configurée pour le compte Dev depuis `/admin/profile` après la première connexion. Conservez les codes de récupération en lieu sûr hors du dépôt.
+
 Ce guide suppose PHP 8.2+, MySQL/MariaDB, Composer et Node.js disponibles sur votre machine locale. Il ne nécessite aucun accès SSH sur l'hébergement.
 
 ## 1. Préparer les fichiers localement

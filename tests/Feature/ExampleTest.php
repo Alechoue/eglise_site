@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 uses(RefreshDatabase::class);
 
@@ -11,6 +13,8 @@ test('the application returns a successful response', function () {
 });
 
 test('the homepage renders the configured church identity', function () {
+    Cache::forget(Setting::CACHE_KEY);
+
     config([
         'church.short_name' => 'Église de test',
         'church.tagline' => 'Une communauté de test.',
