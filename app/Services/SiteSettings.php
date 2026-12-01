@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class SiteSettings
 {
@@ -25,6 +27,19 @@ class SiteSettings
     public function get(string $key, mixed $default = null): mixed
     {
         return data_get($this->all(), $key, $default);
+    }
+
+    public function renderMarkdown(?string $markdown): HtmlString
+    {
+        $html = Str::markdown(
+            $markdown ?? '',
+            [
+                'html_input' => 'strip',
+                'allow_unsafe_links' => false,
+            ],
+        );
+
+        return new HtmlString(Str::sanitizeHtml($html));
     }
 
     /**

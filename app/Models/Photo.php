@@ -6,6 +6,7 @@ use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class Photo extends Model
 {
@@ -38,5 +39,13 @@ class Photo extends Model
         }
 
         return substr($this->path, 0, -5).'-thumb.webp';
+    }
+
+    protected static function booted(): void
+    {
+        static::deleted(function (Photo $photo): void {
+            $paths = array_filter([$photo->path, $photo->thumbnailPath()]);
+            Storage::disk('uploads')->delete($paths);
+        });
     }
 }

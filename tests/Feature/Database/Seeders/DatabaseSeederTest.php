@@ -4,8 +4,8 @@ use App\Models\Album;
 use App\Models\Announcement;
 use App\Models\Event;
 use App\Models\Photo;
-use App\Models\Setting;
 use App\Models\Sermon;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 

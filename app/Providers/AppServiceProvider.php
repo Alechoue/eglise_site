@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Services\SiteSettings;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewInstance;
 
 class AppServiceProvider extends ServiceProvider

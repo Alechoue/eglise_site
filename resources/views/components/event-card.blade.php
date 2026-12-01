@@ -16,7 +16,9 @@
     </div>
 
     @if ($event->description)
-        <p class="leading-relaxed text-slate-600">{{ \Illuminate\Support\Str::limit($event->description, 180) }}</p>
+        <div class="leading-relaxed text-slate-600">
+            {{ app(\App\Services\SiteSettings::class)->renderMarkdown(\Illuminate\Support\Str::limit($event->description, 180)) }}
+        </div>
     @endif
 
     @if ($event->location)

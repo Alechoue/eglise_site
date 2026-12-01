@@ -9,5 +9,7 @@
             </time>
         @endif
     </div>
-    <p class="leading-relaxed text-slate-700">{{ $announcement->body }}</p>
+    <div class="leading-relaxed text-slate-700">
+        {{ app(\App\Services\SiteSettings::class)->renderMarkdown($announcement->body) }}
+    </div>
 </x-card>

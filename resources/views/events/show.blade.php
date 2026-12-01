@@ -21,7 +21,9 @@
         @endif
 
         @if ($event->description)
-            <p class="text-lg leading-relaxed text-slate-700">{{ $event->description }}</p>
+            <div class="text-lg leading-relaxed text-slate-700">
+                {{ app(\App\Services\SiteSettings::class)->renderMarkdown($event->description) }}
+            </div>
         @endif
     </article>
 </x-layouts.app>

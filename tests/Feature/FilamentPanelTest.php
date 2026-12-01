@@ -12,3 +12,15 @@ test('guests are redirected away from the admin dashboard', function () {
     $this->get('/admin')
         ->assertRedirect('/admin/login');
 });
+
+test('the content management routes are registered', function () {
+    foreach ([
+        '/admin/events',
+        '/admin/announcements',
+        '/admin/sermons',
+        '/admin/albums',
+        '/admin/manage-settings',
+    ] as $url) {
+        $this->get($url)->assertRedirect('/admin/login');
+    }
+});

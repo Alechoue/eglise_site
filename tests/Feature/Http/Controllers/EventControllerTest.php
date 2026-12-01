@@ -76,3 +76,16 @@ test('shows a clear message when no upcoming event is available', function () {
         ->assertOk()
         ->assertSee('Aucun événement à venir pour le moment.');
 });
+
+test('sanitizes formatted event descriptions before public rendering', function () {
+    $event = Event::factory()->create([
+        'title' => 'Description formatée',
+        'description' => '<script>alert("attaque")</script>',
+        'starts_at' => now()->addDay(),
+    ]);
+
+    $this->get(route('events.show', $event))
+        ->assertOk()
+        ->assertDontSee('<script>', false)
+        ->assertDontSee('alert("attaque")', false);
+});

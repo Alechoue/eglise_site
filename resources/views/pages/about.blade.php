@@ -13,7 +13,7 @@
 
         <div class="max-w-3xl space-y-5 text-lg leading-relaxed text-slate-700">
             @foreach ($aboutContent['paragraphs'] as $paragraph)
-                <p>{{ $paragraph }}</p>
+                <div>{{ app(\App\Services\SiteSettings::class)->renderMarkdown($paragraph) }}</div>
             @endforeach
         </div>
 
