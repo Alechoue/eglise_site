@@ -30,6 +30,8 @@ Ne collez jamais le mot de passe en clair dans phpMyAdmin. Ne modifiez pas `is_d
 
 Filament 5 propose une authentification à deux facteurs par application. Elle doit être configurée pour le compte Dev depuis `/admin/profile` après la première connexion. Conservez les codes de récupération en lieu sûr hors du dépôt.
 
+La récupération de mot de passe des autres comptes n’est disponible que si un fournisseur SMTP réel est configuré avec `MAIL_MAILER=smtp` et ses identifiants sur l’hébergement. Sans configuration SMTP, la récupération ne doit pas être annoncée comme disponible.
+
 Ce guide suppose PHP 8.2+, MySQL/MariaDB, Composer et Node.js disponibles sur votre machine locale. Il ne nécessite aucun accès SSH sur l'hébergement.
 
 ## 1. Préparer les fichiers localement
