@@ -27,6 +27,11 @@ class ManageSettings extends Page
 
     public array $data = [];
 
+    public static function canAccess(): bool
+    {
+        return auth()->check() && auth()->user()->can('settings.view');
+    }
+
     public function mount(): void
     {
         $settings = app(SiteSettings::class)->all();
@@ -126,6 +131,8 @@ class ManageSettings extends Page
 
     public function save(): void
     {
+        abort_unless(auth()->user()->can('settings.update'), 403);
+
         $data = $this->form->getState();
 
         if (isset($data['content']['about']['paragraphs']) && is_array($data['content']['about']['paragraphs'])) {
