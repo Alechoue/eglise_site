@@ -122,7 +122,7 @@ Pour le déploiement détaillé, consulter `DEPLOY.md`.
 
 **B8 — Documentation administrateur.** Commit `bfb10d1`. Guides dans `docs/ADMIN-MODE-EMPLOI.md` et `docs/PASSATION.md`.
 
-**C1 — Dépendances sans outils de développement.** En attente. Les paquets de développement sont déclarés dans `require-dev`, mais l'installation sans dépendances de développement dans une copie temporaire et la vérification des pages publiques et de connexion ne sont pas encore documentées comme effectuées.
+**C1 — Dépendances sans outils de développement.** Vérifié le 4 décembre 2026 dans une copie temporaire avec `composer install --no-dev --optimize-autoloader`. Les pages publiques testées et `/admin/login` ont toutes répondu HTTP 200. La copie temporaire a été supprimée. Écart de manifeste : `laravel/tinker` figure dans `require`, pas dans `require-dev`.
 
 **C2 — Environnements.** Commit `48a1007`. Mise à jour de `.env.example` et création de `.env.production.example` sans identifiants réels.
 
@@ -130,7 +130,7 @@ Pour le déploiement détaillé, consulter `DEPLOY.md`.
 
 **C4 — Réécriture à la racine web.** Commit `b8a3717`. Règles dans `deploy/htaccess-root.txt` et liste de contrôles d'accès.
 
-**C5 — Construction Windows.** Commit `35acf89`. Script `deploy/build.ps1` pour préparer et valider l'archive de déploiement.
+**C5 — Construction Windows.** Commit `35acf89`. Script `deploy/build.ps1` exécuté le 4 décembre 2026 ; archive inspectée puis supprimée après validation, sans remplacer l'archive de déploiement préexistante.
 
 **C6 — Guide de déploiement sans SSH.** Commit `2222990`. `DEPLOY.md` réécrit en procédure numérotée, de la préparation de la base aux vérifications et au dépannage.
 
@@ -143,8 +143,9 @@ Pour le déploiement détaillé, consulter `DEPLOY.md`.
 - Dépendances ajoutées pour l'administration : Filament `5.12.0` et `spatie/laravel-permission` `6.25.0`. Aucune dépendance Intervention Image n'a été ajoutée ; le traitement utilise GD.
 - Les données de démonstration et la base de production sont séparées : `ProductionSeeder` prépare les réglages, rôles et permissions sans créer de contenu fictif.
 - La suite utilise la base MySQL `eglise_site_test` configurée dans `phpunit.xml` ; aucun fichier `.env.testing` n'est présent. La base de développement est `eglise_site`.
+- `laravel/tinker` est dans `require` et non dans `require-dev`, contrairement à la liste précise de C1. Le retrait des dépendances de développement fonctionne néanmoins ; Tinker reste installé comme dépendance de production.
 - Lors de la validation D2, les dépendances de développement n'étaient pas présentes dans `vendor/` et la première commande `php artisan test` n'était donc pas disponible. Elles ont été restaurées depuis le lockfile sans modifier les manifests ; après `php artisan package:discover`, la suite complète a pu être exécutée.
-- La validation D2 n'a pas exécuté `deploy/build.ps1` ni les tests manuels de la checklist. Le build Vite mentionné ci-dessous est `npm run build`, pas une validation complète de l'archive de déploiement.
+- La fiche D1 reste une recette manuelle ; les contrôles visuels et les parcours utilisateur ne sont pas couverts par la compilation Vite.
 
 ### Dépendances et environnement relevés
 
@@ -162,10 +163,69 @@ Le build front-end utilise Vite `7.3.8`, Tailwind CSS et `@tailwindcss/vite` `4.
 
 ### Problèmes connus et vérifications restantes
 
-- **C1 reste à faire** : dans une copie temporaire, exécuter `composer install --no-dev --optimize-autoloader` et vérifier que l'application et chaque page publique ainsi que la connexion `/admin` fonctionnent sans dépendances de développement.
-- Le script `deploy/build.ps1` et l'archive produite doivent encore être exécutés/inspectés selon leur critère d'acceptation ; la réussite de `npm run build` seule ne valide pas cette étape.
+- **B5 n'est pas terminé** : le prompt caché de `church:create-dev` ne peut pas recevoir d'entrée via le processus PowerShell non interactif utilisé. La commande a échoué avec `validation.required`; aucun export SQL ni import n'a été lancé.
+- La recette C4 sur Apache et les essais de refus `/.env`, `/vendor/autoload.php`, `/composer.json`, `/storage/logs/laravel.log` et `/artisan` restent à effectuer sur l'hébergement réel.
 - `CHECKLIST-RECETTE.md` doit être remplie manuellement : affichage aux trois largeurs, navigation clavier, contrastes, formulaire invalide puis valide, aperçu partagé, temps de chargement de la galerie et parcours des profils.
-- L'hébergeur n'étant pas choisi, le script de diagnostic, les règles `.htaccess`, les droits d'écriture, l'import SQL, le SMTP et les uploads n'ont pas été vérifiés sur un serveur réel.
+- L'hébergeur n'étant pas choisi, les droits d'écriture, l'import SQL, le SMTP et les uploads n'ont pas été vérifiés sur un serveur réel.
 - Le SMTP de production, la réception effective des messages et la disponibilité de `intl` en production restent à confirmer. Si `intl` manque, arrêter la mise en place Filament et demander au propriétaire de choisir une option de repli.
 - La base préparée et l'export SQL de production, le compte Dev définitif et les véritables contenus ne sont pas créés ici. Ne pas importer de données fictives en production.
 - La présentation visuelle réelle et le temps de chargement dépendent de l'hébergement, des navigateurs, des appareils et des contenus finaux ; ils ne sont pas attestés par les tests automatisés.
+
+### Clôture de la phase 2 — vérifications du 4 décembre 2026
+
+#### C1, C3 et C5
+
+- **C1 — sans dépendances de développement :** `composer install --no-dev --optimize-autoloader` a réussi dans une copie temporaire. HTTP 200 a été obtenu pour `/`, `/a-propos`, `/horaires-et-lieu`, `/predications`, `/don`, `/evenements`, `/annonces`, `/galerie`, `/contact`, `/sitemap.xml`, `/robots.txt` et `/admin/login`. La copie et son serveur local ont ensuite été supprimés. La vérification de réponse ne constitue pas une recette visuelle.
+- **C3 — diagnostic local :** `php deploy/check-env.php` a affiché PHP `8.2.21`; `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`, `intl` et `gd` à `OK`; GD WebP et JPEG à `OK`; `storage` et `bootstrap/cache` accessibles en écriture. Verdict local `intl OK` et `GD WebP disponible`. Cela ne prouve pas les extensions de l'hébergeur.
+- **C5 — build :** `deploy/build.ps1` a terminé avec succès, sans fichier PHP de plus de 1 Mo. Le ZIP de vérification faisait `20,03 Mo` et contenait `15 166` entrées. Racine observée : `.claude`, `.editorconfig`, `.env.example`, `.env.production.example`, `.gitattributes`, `.gitignore`, `AGENTS.md`, `AGENTS-phase-2.md`, `app/`, `artisan`, `boost.json`, `bootstrap/`, `CHECKLIST-RECETTE.md`, `composer.json`, `composer.lock`, `config/`, `database/`, `deploy/`, `DEPLOY.md`, `docs/`, `package.json`, `package-lock.json`, `phpunit.xml`, `public/`, `README.md`, `RECAP.md`, `resources/`, `routes/`, `storage/`, `vendor/` et `vite.config.js`. Les chemins Filament `public/css/filament/filament/app.css` et `public/js/filament/filament/app.js` étaient présents ; `.env`, `node_modules/` et `tests/` étaient absents. Aucune entrée PHP supérieure à 1 Mo n'a été signalée. Le ZIP préexistant a été restauré à l'identique (SHA-256 `1CDAA7F2E78BE5DABC20A55E8ED16DDF81E724060735CCB6B4D7AD131B05FA51`), le ZIP de vérification a été supprimé.
+
+#### B5 — résultat du test à blanc
+
+Les bases dédiées `eglise_phase2_export_20261204` et `eglise_phase2_import_20261204` étaient absentes avant le test et ont été créées sans toucher à `eglise_site` ni à `eglise_site_test`. Les 13 migrations se sont exécutées sur la première base et `ProductionSeeder` a réussi. Le lancement non interactif de `php artisan church:create-dev` a affiché les prompts, mais n'a pas consommé les réponses redirigées ; la validation a échoué avec `validation.required` (code de sortie 1). Aucun compte Dev n'a été créé par cette tentative ; l'export SQL, son contrôle et l'import dans la seconde base n'ont donc pas été exécutés. Les deux bases partielles sont conservées et ne doivent pas être réutilisées comme si B5 était achevé. Aucun fichier SQL ni mot de passe de test n'a été conservé dans le dépôt. Correction à effectuer séparément : reprendre la procédure dans un vrai terminal interactif, puis continuer l'export/import ; cette correction n'a pas été appliquée.
+
+#### Double authentification de Filament
+
+La version installée est Filament `5.12.0` (`composer show filament/filament`). Le code installé contient la méthode `multiFactorAuthentication()` dans `vendor/filament/filament/src/Panel/Concerns/HasAuth.php` et le fournisseur `AppAuthentication`. `app/Providers/Filament/AdminPanelProvider.php` configure l'authentification par application avec codes de récupération et la rend obligatoire lorsque `is_dev` est vrai. La migration `2026_12_01_152931_add_mfa_fields_to_users_table.php` ajoute les champs de secret et de récupération. L'inscription MFA d'un compte Dev réel n'a pas été effectuée ni vérifiée dans cette clôture, car la création du compte à l'étape B5 a échoué.
+
+#### Tableau — définition de « terminé »
+
+| Case | État | Preuve |
+| --- | --- | --- |
+| Tests MySQL sur une base distincte | Partiel | Résultat historique de cette section : `php artisan test`, 50 tests/273 assertions sur `eglise_site_test`; non relancé pendant cette clôture. |
+| Repli JPEG fonctionnel et testé | Preuve historique | `tests/Feature/Services/PhotoStorageTest.php`, test `stores JPEG images and a JPEG thumbnail when WebP is unavailable`; suite historique rapportée réussie. |
+| Contenus modifiables depuis l'administration, avec valeurs par défaut | Partiel | `tests/Feature/Services/SiteSettingsTest.php` (valeurs par défaut et cache) et `tests/Feature/AdminAuthorizationTest.php` (réglage visible sur le site); toutes les sections/contenus n'ont pas été recettés manuellement ici. |
+| Dev protégé, profils et anti-escalade | Partiel | `tests/Feature/AdminAuthorizationTest.php`; certains accès directs et rôles sont couverts, mais toutes les actions de désactivation, réduction de droits et escalade ne sont pas démontrées par ces cas. |
+| Création de comptes par interface et changement obligatoire du mot de passe provisoire | Partiel | `tests/Feature/AdminAuthorizationTest.php`, test `a provisional password redirects to the profile before administration`; le parcours complet d'interface/changement n'a pas été recetté. |
+| Procédure de production sans SSH, base exportée, Dev et récupération | Non vérifié | `DEPLOY.md` documente la procédure, mais l'export/import B5 et le compte Dev n'ont pas été achevés dans ce test. |
+| Application et administration sans dépendances de développement | Vérifié pour les routes testées | C1 : installation `--no-dev`; les 12 URL énumérées ci-dessus ont répondu HTTP 200 dans la copie temporaire. |
+| `.env.example` et `.env.production.example` sans secret | Vérifié par inspection | Fichiers présents; exemples d'identifiants vides ou fictifs; `APP_DEBUG=false` dans `.env.production.example`. |
+| Scripts de déploiement créés et testés localement | Partiel | C3 `deploy/check-env.php` et C5 `deploy/build.ps1` réussis. `deploy/htaccess-root.txt` existe, mais n'a pas été testé sur Apache ni sur l'hébergement. |
+| `DEPLOY.md`, manuel administrateur et passation | Présents | `DEPLOY.md`, `docs/ADMIN-MODE-EMPLOI.md` et `docs/PASSATION.md`; les opérations d'hébergement restent à valider en conditions réelles. |
+| Checklist et récapitulatif | Présents, checklist non remplie | `CHECKLIST-RECETTE.md` est créée; `RECAP.md` est mis à jour. La checklist visuelle demeure à remplir manuellement. |
+
+#### Tableau — points B7
+
+Les tests ci-dessous existent dans le dépôt. Leur dernière exécution globale rapportée est celle du 2 décembre (`50 tests, 273 assertions`); aucun `php artisan test` n'a été relancé pendant cette clôture.
+
+| Point B7 | État | Preuve / limite |
+| --- | --- | --- |
+| Visiteur non connecté redirigé pour chaque page d'administration | Test présent | `tests/Feature/FilamentPanelTest.php`, `guests are redirected to login for every admin page`; la liste de routes est explicite dans le test. |
+| Responsable, Éditeur et Photographe limités à leurs sections, y compris par URL directe | Partiel | `tests/Feature/AdminAuthorizationTest.php`, `responsable has all content and user permissions`, `editeur and photographe see only their sections` et tests d'accès direct; pas chaque action de chaque ressource. |
+| Anti-escalade pour soi-même, les autres utilisateurs et le rôle Dev | Partiel | `anti escalation forbids granting an owned permission and the Dev role`; pas de preuve complète de chaque combinaison « donner à un autre / droit non possédé ». |
+| Protection de Dev contre suppression, désactivation et réduction de droits | Partiel | `another account cannot view update or delete a Dev account`; la désactivation et la réduction de droits ne sont pas toutes exercées dans ce test. |
+| Mot de passe provisoire et changement avant accès | Partiel | `a provisional password redirects to the profile before administration`; parcours complet de modification non vérifié. |
+| Compte désactivé incapable de se connecter | Partiel | `a disabled account cannot use an existing session`; tentative de nouvelle connexion non vérifiée par ce cas. |
+| Réglage modifié dans l'administration visible au public | Test présent | `a setting changed in the admin page is visible on the public site`. |
+| Envoi admin de photo passant par `PhotoStorage` | Partiel | `the admin photo pipeline stores a valid light image on the uploads disk` et `PhotoStorageTest`; le test admin appelle le service, sans simuler l'action Filament complète. |
+| HTML/script neutralisé à l'affichage public | Test présent | `HTML and script content in public text is neutralized`. |
+| `ProductionSeeder` idempotent sans données de démonstration | Test présent | `tests/Feature/Console/CreateChurchDevTest.php`, `production seeder creates clean data without demonstration records`; le seeder est appelé deux fois dans le test. |
+
+#### Écarts constatés par rapport au guide
+
+1. C1 : `laravel/tinker` est déclaré dans `require` au lieu de `require-dev`, même si l'application démarre avec `--no-dev`.
+2. B5 : les migrations et le `ProductionSeeder` ont réussi, mais la création interactive de Dev n'a pas fonctionné via l'entrée redirigée; aucun export/import SQL n'a été produit.
+3. Les bases temporaires B5 restent présentes : `eglise_phase2_export_20261204` (migrée et seedée, sans compte Dev) et `eglise_phase2_import_20261204` (vide). Leur suppression nécessitera une confirmation car elle détruit des bases.
+4. L'enrôlement réel du compte Dev à la double authentification n'a pas été fait; le panneau le rend obligatoire à la première connexion.
+5. C4 n'a pas été essayé sur Apache ni sur le serveur; les contrôles de refus et les pages à l'hébergement restent à faire.
+6. La recette D1 n'a pas été remplie : affichage 360/768/1280 px, clavier, contrastes, SMTP, uploads et parcours de chacun des profils restent non vérifiés manuellement.
+7. `intl`, GD/WebP et les permissions ont été vérifiés uniquement dans le PHP local; l'environnement d'hébergement et le SMTP réel ne sont pas disponibles.
