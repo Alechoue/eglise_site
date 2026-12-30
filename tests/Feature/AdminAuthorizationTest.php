@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\PhotoStorage;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +27,18 @@ function createAdminUser(string $role): User
         'must_change_password' => false,
     ]);
     $user->assignRole($role);
+
+    return $user;
+}
+
+function createDevUser(): User
+{
+    $user = User::factory()->create([
+        'is_active' => true,
+        'is_dev' => true,
+        'must_change_password' => false,
+    ]);
+    $user->assignRole('Dev');
 
     return $user;
 }
@@ -194,8 +207,7 @@ test('a Responsable cannot see the Dev account in the user list', function () {
 
 test('Dev can see the Dev account in the user list', function () {
     $this->seed(RolePermissionSeeder::class);
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
 
     $this->actingAs($dev);
 
@@ -219,8 +231,7 @@ test('a Responsable is not offered the Dev role when creating a user', function 
 test('a Responsable cannot bulk delete Dev with a forged Livewire selection', function () {
     $this->seed(RolePermissionSeeder::class);
     $responsable = createAdminUser('Responsable');
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
 
     $this->actingAs($responsable);
 
@@ -230,6 +241,125 @@ test('a Responsable cannot bulk delete Dev with a forged Livewire selection', fu
         ->callMountedTableBulkAction();
 
     $this->assertModelExists($dev);
+});
+
+test('the Dev account cannot be deleted regardless of the current actor', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $devActor = createDevUser();
+    $dev = createDevUser();
+
+    foreach ([null, $responsable, $devActor] as $actor) {
+        if ($actor instanceof User) {
+            $this->actingAs($actor);
+        } else {
+            $this->app['auth']->forgetGuards();
+        }
+
+        expect(fn () => $dev->delete())->toThrow(AuthorizationException::class);
+    }
+
+    $this->assertModelExists($dev);
+});
+
+test('the Dev account cannot be deactivated regardless of the current actor', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $devActor = createDevUser();
+    $dev = createDevUser();
+
+    foreach ([null, $responsable, $devActor] as $actor) {
+        if ($actor instanceof User) {
+            $this->actingAs($actor);
+        } else {
+            $this->app['auth']->forgetGuards();
+        }
+
+        expect(fn () => $dev->update(['is_active' => false]))->toThrow(AuthorizationException::class);
+        expect($dev->fresh()->is_active)->toBeTrue();
+    }
+});
+
+test('the Dev flag cannot be changed after creation regardless of the current actor', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $devActor = createDevUser();
+    $dev = createDevUser();
+
+    foreach ([null, $responsable, $devActor] as $actor) {
+        if ($actor instanceof User) {
+            $this->actingAs($actor);
+        } else {
+            $this->app['auth']->forgetGuards();
+        }
+
+        $dev->is_dev = false;
+
+        expect(fn () => $dev->save())->toThrow(AuthorizationException::class);
+        expect($dev->fresh()->is_dev)->toBeTrue();
+    }
+});
+
+test('a non-Dev account cannot acquire the Dev flag after creation', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $user = User::factory()->create(['is_dev' => false]);
+
+    $user->is_dev = true;
+
+    expect(fn () => $user->save())->toThrow(AuthorizationException::class);
+    expect($user->fresh()->is_dev)->toBeFalse();
+});
+
+test('mass assignment cannot set the Dev flag', function () {
+    $user = User::factory()->make(['is_dev' => false]);
+
+    $user->fill(['is_dev' => true]);
+
+    expect($user->is_dev)->toBeFalse();
+});
+
+test('removing the Dev role does not remove rights granted to a Dev account', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createDevUser();
+
+    $dev->removeRole('Dev');
+
+    expect(Gate::forUser($dev)->allows('users.create'))->toBeTrue()
+        ->and(Gate::forUser($dev)->allows('albums.delete'))->toBeTrue();
+});
+
+test('replacing the Dev role does not remove rights granted to a Dev account', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createDevUser();
+
+    $dev->syncRoles('Éditeur');
+
+    expect(Gate::forUser($dev)->allows('users.create'))->toBeTrue()
+        ->and(Gate::forUser($dev)->allows('albums.delete'))->toBeTrue();
+});
+
+test('Dev rights do not authorize deleting a Dev account', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createDevUser();
+    $otherDev = createDevUser();
+    $regularUser = User::factory()->create();
+
+    expect(Gate::forUser($dev)->allows('delete', $regularUser))->toBeTrue()
+        ->and(Gate::forUser($dev)->allows('delete', $otherDev))->toBeFalse();
+});
+
+test('another account cannot change the Dev role through the user resource', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $dev = createDevUser();
+
+    $this->actingAs($responsable);
+
+    Livewire::test(EditUser::class, ['record' => $dev->getKey()])
+        ->assertNotFound();
+
+    expect($dev->fresh()->hasRole('Dev'))->toBeTrue()
+        ->and($dev->fresh()->hasRole('Responsable'))->toBeFalse();
 });
 
 test('a provisional password redirects to the profile before administration', function () {
@@ -248,8 +378,7 @@ test('a provisional password redirects to the profile before administration', fu
 
 test('a Dev without app authentication can only access the required enrollment page', function () {
     $this->seed(RolePermissionSeeder::class);
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
     $setupUrl = '/admin/multi-factor-authentication/set-up';
 
     $this->actingAs($dev);
@@ -278,8 +407,7 @@ test('a Dev without app authentication can only access the required enrollment p
 
 test('a Dev who disables app authentication is redirected to enrollment on the next request', function () {
     $this->seed(RolePermissionSeeder::class);
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
 
     $dev->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
     $dev->saveAppAuthenticationSecret(null);
@@ -292,8 +420,7 @@ test('a Dev who disables app authentication is redirected to enrollment on the n
 
 test('an unenrolled Dev can access enrollment and logout', function () {
     $this->seed(RolePermissionSeeder::class);
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
 
     $this->actingAs($dev);
     $this->get('/admin/multi-factor-authentication/set-up')->assertOk();
@@ -306,8 +433,7 @@ test('an unenrolled Dev can access enrollment and logout', function () {
 
 test('an unenrolled Dev can make Livewire requests from the enrollment page', function () {
     $this->seed(RolePermissionSeeder::class);
-    $dev = createAdminUser('Dev');
-    $dev->update(['is_dev' => true]);
+    $dev = createDevUser();
 
     $this->actingAs($dev);
     $page = $this->get('/admin/multi-factor-authentication/set-up')->assertOk();
