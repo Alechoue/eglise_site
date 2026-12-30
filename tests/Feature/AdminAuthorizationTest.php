@@ -216,6 +216,22 @@ test('a Responsable is not offered the Dev role when creating a user', function 
     expect($roleSelect->getOptions())->not->toHaveKey('Dev');
 });
 
+test('a Responsable cannot bulk delete Dev with a forged Livewire selection', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+
+    $this->actingAs($responsable);
+
+    Livewire::test(ListUsers::class)
+        ->set('selectedTableRecords', [(string) $dev->getKey()])
+        ->mountTableBulkAction('delete', [$dev])
+        ->callMountedTableBulkAction();
+
+    $this->assertModelExists($dev);
+});
+
 test('a provisional password redirects to the profile before administration', function () {
     $this->seed(RolePermissionSeeder::class);
     $responsable = createAdminUser('Responsable');
