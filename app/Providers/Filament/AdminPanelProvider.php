@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\EditProfile;
+use App\Http\Middleware\EnsureDevHasMultiFactorAuthentication;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Services\SiteSettings;
@@ -42,8 +43,9 @@ class AdminPanelProvider extends PanelProvider
                         ->recoverable()
                         ->brandName((string) app(SiteSettings::class)->get('name', config('church.name'))),
                 ],
-                isRequired: fn (): bool => auth()->check() && auth()->user()?->is_dev === true,
+                isRequired: true,
             )
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnsureDevHasMultiFactorAuthentication::class)
             ->brandName(fn (): string => (string) app(SiteSettings::class)->get('name', config('church.name')))
             ->colors([
                 'primary' => Color::Amber,

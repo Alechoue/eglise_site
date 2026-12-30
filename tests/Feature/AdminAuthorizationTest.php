@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\PhotoStorage;
 use Database\Seeders\RolePermissionSeeder;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -175,6 +176,104 @@ test('a provisional password redirects to the profile before administration', fu
     $this->actingAs($responsable)
         ->get('/admin/profile')
         ->assertOk();
+});
+
+test('a Dev without app authentication can only access the required enrollment page', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+    $setupUrl = '/admin/multi-factor-authentication/set-up';
+
+    $this->actingAs($dev);
+
+    foreach ([
+        '/admin',
+        '/admin/profile',
+        '/admin/events',
+        '/admin/events/create',
+        '/admin/announcements',
+        '/admin/sermons',
+        '/admin/albums',
+        '/admin/manage-settings',
+        '/admin/users',
+        '/admin/users/create',
+    ] as $url) {
+        $this->get($url)->assertRedirect($setupUrl);
+    }
+
+    $this->get($setupUrl)->assertOk();
+
+    $dev->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+
+    $this->get('/admin')->assertOk();
+});
+
+test('a Dev who disables app authentication is redirected to enrollment on the next request', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+
+    $dev->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+    $dev->saveAppAuthenticationSecret(null);
+
+    $this->actingAs($dev);
+
+    $this->get('/admin')
+        ->assertRedirect('/admin/multi-factor-authentication/set-up');
+});
+
+test('an unenrolled Dev can access enrollment and logout', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+
+    $this->actingAs($dev);
+    $this->get('/admin/multi-factor-authentication/set-up')->assertOk();
+
+    $this->post('/admin/logout')
+        ->assertRedirect('/admin/login');
+
+    $this->assertGuest();
+});
+
+test('an unenrolled Dev can make Livewire requests from the enrollment page', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+
+    $this->actingAs($dev);
+    $page = $this->get('/admin/multi-factor-authentication/set-up')->assertOk();
+    preg_match('/wire:snapshot="([^"]+)"/', $page->getContent(), $snapshotMatches);
+    $this->assertArrayHasKey(1, $snapshotMatches);
+
+    $this->postJson(app('livewire')->getUpdateUri(), [
+        'components' => [[
+            'snapshot' => html_entity_decode($snapshotMatches[1], ENT_QUOTES | ENT_HTML5),
+            'updates' => [],
+            'calls' => [['method' => '$refresh', 'params' => []]],
+        ]],
+    ], ['X-Livewire' => 'true'])->assertOk();
+});
+
+test('non-Dev roles can access the profile and opt into app authentication', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $appAuthentication = AppAuthentication::make()->recoverable();
+
+    foreach (['Responsable', 'Éditeur', 'Photographe'] as $role) {
+        $user = createAdminUser($role);
+
+        $this->actingAs($user)
+            ->get('/admin/profile')
+            ->assertOk()
+            ->assertSeeText(__('filament-panels::auth/pages/edit-profile.multi_factor_authentication.label'))
+            ->assertSeeText(__('filament-panels::auth/multi-factor/app/actions/set-up.label'));
+
+        $recoveryCodes = $appAuthentication->generateRecoveryCodes();
+        $appAuthentication->saveRecoveryCodes($user, $recoveryCodes);
+
+        expect($appAuthentication->getRecoveryCodes($user))
+            ->toHaveCount($appAuthentication->getRecoveryCodeCount());
+    }
 });
 
 test('a disabled account cannot use an existing session', function () {
