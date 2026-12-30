@@ -28,8 +28,31 @@ try {
 
     New-Item -ItemType Directory -Path $stagingPath -Force | Out-Null
 
+    $excludedDirectories = @(
+        '.git'
+        'node_modules'
+        'tests'
+        '.claude'
+        'docs'
+        'database'
+        'deploy'
+    ) | ForEach-Object { Join-Path $repoRoot $_ }
+
+    $excludedFiles = @(
+        (Join-Path $repoRoot '.env')
+        (Join-Path $repoRoot '.env.backup')
+        'AGENTS*.md'
+        (Join-Path $repoRoot 'boost.json')
+        (Join-Path $repoRoot 'phpunit.xml')
+        (Join-Path $repoRoot 'README.md')
+        (Join-Path $repoRoot 'RECAP.md')
+        (Join-Path $repoRoot 'CHECKLIST-RECETTE.md')
+        (Join-Path $repoRoot 'DEPLOY.md')
+        '*.sqlite'
+    )
+
     Write-Host 'Copie propre du projet dans le dossier temporaire...'
-    & robocopy $repoRoot $stagingPath /E /XD '.git' 'node_modules' 'tests' /XF '.env' '.env.backup'
+    & robocopy $repoRoot $stagingPath /E /XD $excludedDirectories /XF $excludedFiles
     if ($LASTEXITCODE -ge 8) {
         throw "La copie du projet a échoué avec le code robocopy $LASTEXITCODE."
     }
@@ -149,6 +172,18 @@ try {
 
         $prohibitedPatterns = @(
             '^\.env($|/)',
+            '^\.claude(/|$)',
+            '^AGENTS[^/]*\.md$',
+            '^boost\.json$',
+            '^phpunit\.xml$',
+            '^README\.md$',
+            '^RECAP\.md$',
+            '^CHECKLIST-RECETTE\.md$',
+            '^DEPLOY\.md$',
+            '^docs(/|$)',
+            '^database(/|$)',
+            '\.sqlite$',
+            '^deploy(/|$)',
             '^node_modules(/|$)',
             '^tests(/|$)',
             '^storage/logs/[^.]',
@@ -194,9 +229,34 @@ try {
         $zip.Dispose()
     }
 
+    $supportFiles = @(
+        @{
+            Source = Join-Path $repoRoot 'deploy\check-env.php'
+            Name = 'check-env.php'
+        }
+        @{
+            Source = Join-Path $repoRoot 'deploy\htaccess-root.txt'
+            Name = 'htaccess-root.txt'
+        }
+    )
+
+    foreach ($supportFile in $supportFiles) {
+        if (-not (Test-Path -LiteralPath $supportFile.Source -PathType Leaf)) {
+            throw "Le fichier deploy\$($supportFile.Name) est introuvable."
+        }
+    }
+
+    $supportPath = Join-Path $parentDirectory 'eglise-site-deploy-support'
+    New-Item -ItemType Directory -Path $supportPath -Force | Out-Null
+
+    foreach ($supportFile in $supportFiles) {
+        Copy-Item -LiteralPath $supportFile.Source -Destination (Join-Path $supportPath $supportFile.Name) -Force
+    }
+
     $zipInfo = Get-Item -LiteralPath $zipPath
     Write-Host ('Archive créée : ' + $zipPath)
     Write-Host ('Taille : ' + [Math]::Round($zipInfo.Length / 1MB, 2).ToString([System.Globalization.CultureInfo]::InvariantCulture) + ' Mo')
+    Write-Host ('Fichiers de support fournis séparément : ' + $supportPath)
 }
 catch {
     Write-Error ('Échec de la construction : ' + $_.Exception.Message)
