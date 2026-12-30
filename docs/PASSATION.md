@@ -66,6 +66,7 @@ Vérification à effectuer :
 ## Procédures sensibles
 
 - La récupération du compte Dev est réservée au référent technique. Suivre la procédure de `DEPLOY.md`.
+- Les suppressions ou mises à jour en masse via le constructeur de requêtes contournent les gardes du modèle Eloquent et sont à éviter, en particulier pour le compte Dev.
 - Les mots de passe provisoires sont transmis par un canal séparé de l'adresse e-mail d'identification.
 - Les comptes inutilisés doivent être désactivés, puis supprimés après validation.
 - Toute modification d'hébergeur, de domaine ou de SMTP doit être testée avant l'annonce publique.
