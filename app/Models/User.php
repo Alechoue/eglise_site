@@ -33,6 +33,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 throw new AuthorizationException('Le compte Dev ne peut pas être supprimé.');
             }
         });
+
+        static::updating(function (User $user): void {
+            if ($user->isDirty('is_dev')) {
+                throw new AuthorizationException('Le statut Dev ne peut pas être modifié après la création du compte.');
+            }
+
+            if ($user->getOriginal('is_dev') && $user->isDirty('is_active') && ! $user->is_active) {
+                throw new AuthorizationException('Le compte Dev ne peut pas être désactivé.');
+            }
+        });
+
     }
 
     /**
@@ -45,7 +56,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'email',
         'password',
         'is_active',
-        'is_dev',
         'must_change_password',
     ];
 

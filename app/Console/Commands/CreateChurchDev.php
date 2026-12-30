@@ -60,7 +60,7 @@ class CreateChurchDev extends Command
         ]);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $dev = User::create([
+        $dev = User::forceCreate([
             'name' => 'Dev',
             'email' => $email,
             'password' => $password,
