@@ -1,10 +1,10 @@
 <?php
 
+use App\Filament\Pages\EditProfile;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
-use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Setting;
 use App\Models\User;
