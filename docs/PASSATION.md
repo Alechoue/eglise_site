@@ -66,6 +66,7 @@ Vérification à effectuer :
 ## Procédures sensibles
 
 - La récupération du compte Dev est réservée au référent technique. Suivre la procédure de `DEPLOY.md`.
+- En cas de perte de l'appareil MFA du Dev, essayer d'abord un code de récupération non utilisé. Si aucun n'est disponible, le référent technique sauvegarde la base puis met à `NULL` `users.app_authentication_secret` et `users.app_authentication_recovery_codes` pour l'unique ligne Dev (`is_dev = 1`) via phpMyAdmin ; la prochaine connexion impose un nouvel enrôlement. Les noms correspondent à la migration `2026_12_01_152931_add_mfa_fields_to_users_table.php` ; suivre le SQL détaillé dans `DEPLOY.md`.
 - Les suppressions ou mises à jour en masse via le constructeur de requêtes contournent les gardes du modèle Eloquent et sont à éviter, en particulier pour le compte Dev.
 - Les mots de passe provisoires sont transmis par un canal séparé de l'adresse e-mail d'identification.
 - Les comptes inutilisés doivent être désactivés, puis supprimés après validation.

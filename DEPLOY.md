@@ -154,3 +154,20 @@ En cas d'erreur 500, ouvrez `storage/logs/laravel.log` depuis le gestionnaire de
 - Testez périodiquement qu'une sauvegarde peut être restaurée dans une base de test distincte.
 - Ne déployez pas de contenu de démonstration en production. Les données réelles sont gérées depuis l'administration.
 - Après chaque changement de configuration ou mise à jour, refaites les vérifications des pages, du formulaire, des uploads et des refus d'accès de ce guide.
+
+### Perte de l'appareil de double authentification du compte Dev
+
+1. À l'écran de vérification MFA, utiliser un code de récupération non encore utilisé à la place du code de l'application. Chaque code ne sert qu'une fois. Après connexion, enrôler le nouvel appareil et conserver les nouveaux codes de récupération dans un coffre sécurisé.
+2. Si aucun code de récupération n'est disponible, le référent technique doit sauvegarder la base puis ouvrir la table `users` dans phpMyAdmin. Vérifier l'adresse du compte Dev et que `is_dev` vaut `1`, puis exécuter cette requête en remplaçant l'adresse d'exemple :
+
+```sql
+UPDATE users
+SET app_authentication_secret = NULL,
+    app_authentication_recovery_codes = NULL
+WHERE email = 'ADRESSE_DU_COMPTE_DEV'
+  AND is_dev = 1;
+```
+
+Les deux colonnes sont celles de la migration `2026_12_01_152931_add_mfa_fields_to_users_table.php`. Vérifier que la requête a modifié exactement une ligne ; si le résultat est différent, arrêter et faire vérifier la base avant toute autre action. Ne modifier ni `is_dev` ni `is_active`.
+
+Après la réinitialisation, le Dev se connecte avec son mot de passe habituel ; la prochaine requête d'administration le redirige vers l'enrôlement MFA. Enrôler le nouvel appareil et conserver ses nouveaux codes de récupération hors du dépôt. Ne jamais copier de secret MFA ni de code de récupération dans un ticket, un journal ou ce document.
