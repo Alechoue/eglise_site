@@ -3,6 +3,8 @@
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Resources\Users\UserResource;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\PhotoStorage;
@@ -157,11 +159,61 @@ test('another account cannot view update or delete a Dev account', function () {
 
     $this->actingAs($responsable)
         ->get('/admin/users/'.$dev->id.'/edit')
-        ->assertForbidden();
+        ->assertNotFound();
 
     $this->actingAs($responsable)
         ->delete('/admin/users/'.$dev->id)
         ->assertNotFound();
+});
+
+test('a Responsable cannot see the Dev account in the user list', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $dev = User::factory()->create([
+        'name' => 'Dev',
+        'email' => 'dev@example.org',
+        'is_dev' => true,
+        'is_active' => true,
+    ]);
+    $dev->assignRole('Dev');
+
+    $this->actingAs($responsable);
+
+    $table = Livewire::test(ListUsers::class)
+        ->assertCanNotSeeTableRecords([$dev])
+        ->searchTable('Dev')
+        ->assertCanNotSeeTableRecords([$dev])
+        ->sortTable('name', 'asc')
+        ->assertCanNotSeeTableRecords([$dev])
+        ->selectTableRecords([$dev]);
+
+    expect($table->instance()->getSelectedTableRecords()->modelKeys())->toBe([]);
+
+    expect(UserResource::getGlobalSearchEloquentQuery()->whereKey($dev->id)->exists())->toBeFalse();
+});
+
+test('Dev can see the Dev account in the user list', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $dev = createAdminUser('Dev');
+    $dev->update(['is_dev' => true]);
+
+    $this->actingAs($dev);
+
+    Livewire::test(ListUsers::class)
+        ->assertCanSeeTableRecords([$dev]);
+});
+
+test('a Responsable is not offered the Dev role when creating a user', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+
+    $this->actingAs($responsable);
+
+    $roleSelect = Livewire::test(CreateUser::class)
+        ->instance()
+        ->getSchemaComponent('form.role');
+
+    expect($roleSelect->getOptions())->not->toHaveKey('Dev');
 });
 
 test('a provisional password redirects to the profile before administration', function () {
