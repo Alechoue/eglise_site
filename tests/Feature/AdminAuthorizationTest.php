@@ -4,12 +4,14 @@ use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Filament\Pages\EditProfile;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\PhotoStorage;
 use Database\Seeders\RolePermissionSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\Pages\Login as FilamentLogin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -228,6 +230,64 @@ test('a Responsable is not offered the Dev role when creating a user', function 
     expect($roleSelect->getOptions())->not->toHaveKey('Dev');
 });
 
+test('a Responsable cannot set the Dev flag through forged user form state', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $target = User::factory()->create(['is_active' => true]);
+    $target->assignRole('Éditeur');
+
+    $this->actingAs($responsable);
+
+    Livewire::test(EditUser::class, ['record' => $target->getKey()])
+        ->set('data.role', 'Éditeur')
+        ->set('data.is_dev', true)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($target->fresh()->is_dev)->toBeFalse()
+        ->and($target->fresh()->hasRole('Éditeur'))->toBeTrue();
+});
+
+test('a Responsable cannot assign the Dev role through forged user form state', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $target = User::factory()->create(['is_active' => true]);
+    $target->assignRole('Éditeur');
+
+    $this->actingAs($responsable);
+
+    Livewire::test(EditUser::class, ['record' => $target->getKey()])
+        ->set('data.role', 'Dev')
+        ->call('save')
+        ->assertHasErrors('data.role');
+
+    expect($target->fresh()->hasRole('Éditeur'))->toBeTrue()
+        ->and($target->fresh()->hasRole('Dev'))->toBeFalse();
+});
+
+test('a Responsable cannot grant an unowned permission to another account', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $responsable = createAdminUser('Responsable');
+    $responsable->syncRoles([]);
+    $responsable->syncPermissions(['users.view', 'users.update', 'albums.view']);
+    $target = User::factory()->create(['is_active' => true]);
+    $target->assignRole('Éditeur');
+
+    expect(Gate::forUser($responsable)->allows('albums.delete'))->toBeFalse()
+        ->and(Gate::forUser($responsable)->allows('users.update'))->toBeTrue();
+
+    $this->actingAs($responsable);
+
+    Livewire::test(EditUser::class, ['record' => $target->getKey()])
+        ->set('data.role', 'Éditeur')
+        ->set('data.permissions', ['albums.delete'])
+        ->call('save')
+        ->assertStatus(403);
+
+    expect($target->fresh()->hasRole('Éditeur'))->toBeTrue()
+        ->and($target->fresh()->permissions()->where('name', 'albums.delete')->exists())->toBeFalse();
+});
+
 test('a Responsable cannot bulk delete Dev with a forged Livewire selection', function () {
     $this->seed(RolePermissionSeeder::class);
     $responsable = createAdminUser('Responsable');
@@ -362,18 +422,53 @@ test('another account cannot change the Dev role through the user resource', fun
         ->and($dev->fresh()->hasRole('Responsable'))->toBeFalse();
 });
 
-test('a provisional password redirects to the profile before administration', function () {
+test('a provisional password blocks administration until changed through the profile', function () {
     $this->seed(RolePermissionSeeder::class);
     $responsable = createAdminUser('Responsable');
     $responsable->update(['must_change_password' => true]);
 
     $this->actingAs($responsable)
-        ->get('/admin')
+        ->get('/admin/events')
         ->assertRedirect('/admin/profile');
 
     $this->actingAs($responsable)
         ->get('/admin/profile')
         ->assertOk();
+
+    Livewire::test(EditProfile::class)
+        ->set('data.password', 'NewSecurePassword123!')
+        ->set('data.passwordConfirmation', 'NewSecurePassword123!')
+        ->set('data.currentPassword', 'password')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect($responsable->fresh()->must_change_password)->toBeFalse()
+        ->and(password_verify('NewSecurePassword123!', $responsable->fresh()->password))->toBeTrue();
+
+    $this->post('/admin/logout')->assertRedirect('/admin/login');
+    $this->assertGuest();
+
+    Livewire::test(FilamentLogin::class)
+        ->set('data.email', $responsable->email)
+        ->set('data.password', 'NewSecurePassword123!')
+        ->call('authenticate')
+        ->assertHasNoErrors();
+
+    $this->assertAuthenticatedAs($responsable->fresh());
+    $this->get('/admin/events')->assertOk();
+});
+
+test('a disabled account cannot sign in through the admin login form', function () {
+    $this->seed(RolePermissionSeeder::class);
+    $user = User::factory()->create(['is_active' => false]);
+
+    Livewire::test(FilamentLogin::class)
+        ->set('data.email', $user->email)
+        ->set('data.password', 'password')
+        ->call('authenticate')
+        ->assertHasErrors('data.email');
+
+    $this->assertGuest();
 });
 
 test('a Dev without app authentication can only access the required enrollment page', function () {

@@ -185,7 +185,13 @@ Les bases dédiées `eglise_phase2_export_20261204` et `eglise_phase2_import_202
 
 #### Double authentification de Filament
 
-La version installée est Filament `5.12.0` (`composer show filament/filament`). Le code installé contient la méthode `multiFactorAuthentication()` dans `vendor/filament/filament/src/Panel/Concerns/HasAuth.php` et le fournisseur `AppAuthentication`. `app/Providers/Filament/AdminPanelProvider.php` configure l'authentification par application avec codes de récupération et la rend obligatoire lorsque `is_dev` est vrai. La migration `2026_12_01_152931_add_mfa_fields_to_users_table.php` ajoute les champs de secret et de récupération. L'inscription MFA d'un compte Dev réel n'a pas été effectuée ni vérifiée dans cette clôture, car la création du compte à l'étape B5 a échoué.
+La version installée est Filament `5.12.0` (`composer show filament/filament`). Le code installé expose `multiFactorAuthentication()` dans `vendor/filament/filament/src/Panel/Concerns/HasAuth.php`, avec les fournisseurs, une page d'enrôlement par défaut et l'option `isRequired` (booléen ou closure). Le profil est activé dans `AdminPanelProvider`; `User` implémente `HasAppAuthentication` et `HasAppAuthenticationRecovery`, et utilise leurs traits d'interaction. Le fournisseur `AppAuthentication` est configuré en mode récupérable. La migration `2026_12_01_152931_add_mfa_fields_to_users_table.php` ajoute les champs nécessaires. Lors de la clôture du 4 décembre, l'enrôlement d'un compte Dev réel n'avait pas été effectué.
+
+#### Diagnostic et correctif MFA — 22 décembre 2026
+
+`church:create-dev` crée bien le compte avec `is_dev => true`; le cast booléen de `User` expose ensuite cette valeur comme `true`. Le défaut venait du callback `isRequired: fn () => auth()->check() && ...` : dans Filament 5.12.0, l'option est évaluée pendant l'enregistrement des routes, avant qu'une requête authentifiée n'existe. Le callback renvoyait donc `false`, ce qui omettait le middleware MFA et la route d'enrôlement obligatoire.
+
+La configuration enregistre maintenant les routes MFA et leur affecte `EnsureDevHasMultiFactorAuthentication`. Ce middleware, exécuté pendant la requête authentifiée, ne bloque que les comptes `is_dev` sans fournisseur MFA activé et les redirige vers `/admin/multi-factor-authentication/set-up`. Les autres rôles gardent l'accès au profil et peuvent démarrer volontairement l'activation par application; le fournisseur récupérable produit et stocke les codes de récupération. Aucun changement de comportement au-delà des exigences du guide n'est voulu. Les tests de régression couvrent les pages admin, l'accès après activation, le profil des trois rôles et les codes de récupération.
 
 #### Tableau — définition de « terminé »
 
@@ -225,7 +231,7 @@ Les tests ci-dessous existent dans le dépôt. Leur dernière exécution globale
 1. C1 : `laravel/tinker` est déclaré dans `require` au lieu de `require-dev`, même si l'application démarre avec `--no-dev`.
 2. B5 : les migrations et le `ProductionSeeder` ont réussi, mais la création interactive de Dev n'a pas fonctionné via l'entrée redirigée; aucun export/import SQL n'a été produit.
 3. Les bases temporaires B5 restent présentes : `eglise_phase2_export_20261204` (migrée et seedée, sans compte Dev) et `eglise_phase2_import_20261204` (vide). Leur suppression nécessitera une confirmation car elle détruit des bases.
-4. L'enrôlement réel du compte Dev à la double authentification n'a pas été fait; le panneau le rend obligatoire à la première connexion.
+4. L'enrôlement manuel du compte Dev réel reste à vérifier dans le navigateur; la redirection et le verrouillage jusqu'à activation sont maintenant couverts par un test de fonctionnalité.
 5. C4 n'a pas été essayé sur Apache ni sur le serveur; les contrôles de refus et les pages à l'hébergement restent à faire.
 6. La recette D1 n'a pas été remplie : affichage 360/768/1280 px, clavier, contrastes, SMTP, uploads et parcours de chacun des profils restent non vérifiés manuellement.
 7. `intl`, GD/WebP et les permissions ont été vérifiés uniquement dans le PHP local; l'environnement d'hébergement et le SMTP réel ne sont pas disponibles.
