@@ -235,3 +235,11 @@ Les tests ci-dessous existent dans le dépôt. Leur dernière exécution globale
 5. C4 n'a pas été essayé sur Apache ni sur le serveur; les contrôles de refus et les pages à l'hébergement restent à faire.
 6. La recette D1 n'a pas été remplie : affichage 360/768/1280 px, clavier, contrastes, SMTP, uploads et parcours de chacun des profils restent non vérifiés manuellement.
 7. `intl`, GD/WebP et les permissions ont été vérifiés uniquement dans le PHP local; l'environnement d'hébergement et le SMTP réel ne sont pas disponibles.
+
+## Clôture finale — 30 décembre 2026
+
+Cette mise à jour complète l'état historique du 4 décembre :
+
+- **Vérifié manuellement par le propriétaire :** procédure B5 complète (base vide, migrations, `ProductionSeeder`, `church:create-dev`, export, import et connexion) ; double authentification du compte Dev dans le navigateur (activation, reconnexion avec code, code de récupération, désactivation puis retour à l'activation).
+- **Non vérifié :** hébergeur réel, envoi SMTP réel et recette visuelle (dont les largeurs 360, 768 et 1280 px).
+- **Automatisé :** `php artisan test` passe sur `eglise_site_test` : 72 tests, 380 assertions. Les tests de clôture sont dans `tests/Feature/AdminAuthorizationTest.php`.
